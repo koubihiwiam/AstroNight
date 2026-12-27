@@ -11,11 +11,12 @@ if( $_SERVER['REQUEST_METHOD'] === 'POST'){
     $error ='';
 
 
-    $sql = 'SELECT * FROM users WHERE email = :email AND password = :password; ';
+    $sql = 'SELECT * FROM users WHERE email = :email; ';
     $stmt = $pdo->prepare($sql);
-    $stmt->execute([':email' => $email,':password' => $password]);
+    $stmt->execute([':email' => $email]);
     $user = $stmt->fetch();
-    if($user){
+
+    if($user && password_verify($password , $user['password'])){
     $_SESSION['user_id'] = $user['user_id'];
     header('Location: index.php');
     exit;
@@ -23,12 +24,6 @@ if( $_SERVER['REQUEST_METHOD'] === 'POST'){
     $error = "password invalid !! ";
     
 }
-
-
-
-
-
-
 
 ?>
 <!DOCTYPE html>
@@ -75,7 +70,7 @@ if( $_SERVER['REQUEST_METHOD'] === 'POST'){
             </div>
 
             <form action="" method="POST" class="space-y-5">
-                <p class =""><?= $error?></p>
+                <p class="text-red-600 text-sm text-center font-medium"><?= $error ?? "" ?></p>
 
                 <!-- Email -->
                 <div>
